@@ -10,7 +10,7 @@ export default defineConfig({
   fullyParallel: false, 
   retries: 0, 
   use: {
-    headless: true, 
+    headless: false, 
     viewport: { width: 1280, height: 720 },
     ignoreHTTPSErrors: true,
     screenshot: 'only-on-failure',
@@ -18,17 +18,17 @@ export default defineConfig({
     // baseURL: 'https://ecqg-test.fa.us2.oraclecloud.com/',
   },
   projects: [
-    // {
-    //   name: 'chromium',
-    //   use: { ...devices['Desktop Chrome'] },
-    // },
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'] },
+    },
     // {
     //   name: 'firefox',
     //   use: { ...devices['Desktop Firefox'] },
     // },
-    {
-      name: 'webkit',
-      use: { ...devices['Desktop Safari'] },
-    },
+    // {
+    //   name: 'webkit',
+    //   use: { ...devices['Desktop Safari'] },
+    // },
   ],
 });

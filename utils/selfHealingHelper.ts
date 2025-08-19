@@ -4,6 +4,8 @@ import OpenAI from 'openai';
 import dotenv from 'dotenv';
 import fs from 'fs';
 import crypto from 'crypto';
+import { EmbeddingHelper } from './EmbeddingHelper';
+
 
 dotenv.config();
 
@@ -12,9 +14,11 @@ export class SelfHealingHelper {
   readonly openai: OpenAI;
   private selectorCache: Map<string, any>;
   private cacheFilePath = './selector-cache.json';
+  private embeddingHelper: EmbeddingHelper;
 
   constructor(page: Page) {
     this.page = page;
+    this.embeddingHelper = new EmbeddingHelper(); 
     this.openai = new OpenAI({
       apiKey: process.env.AZURE_OPENAI_API_KEY,
       baseURL: `${process.env.AZURE_OPENAI_ENDPOINT}/openai/deployments/${process.env.AZURE_OPENAI_DEPLOYMENT_NAME}`,
@@ -153,10 +157,16 @@ Only return the final JSON object.`
         console.info(`entire dom content stored in the file dom-snapshot-attempt-${attempt + 1}`);
 
         const domChunks = this.chunkDom(domHtml, 100000, 2000);
-        let aiSelectorResult: any = null;
 
-        for (const [i, chunk] of domChunks.entries()) {
-          console.info(`📦 Processing chunk ${i + 1}/${domChunks.length}`);
+        // The "query" here is based on failed selectors + intent
+        const queryText = `Failed selectors: ${selectors.join(", ")}. Please help find the correct selector.`;
+        const topChunks = await this.embeddingHelper.getTopRelevantChunks(queryText, 5);
+
+        console.info(`🎯 Selected top ${topChunks.length} most relevant chunks from ${domChunks.length} total.`);
+
+        let aiSelectorResult: any = null;
+        for (const [i, chunk] of topChunks.entries()) {
+          console.info(`📦 Processing relevant chunk ${i + 1}/${topChunks.length}`);
           const aiResponse = await this.getAiSuggestedSelector(selectors, chunk, attempt, Array.from(failedAiSelectors));
           const cleaned = aiResponse.replace(/```[a-z]*\n?|```/g, '');
           let parsed;

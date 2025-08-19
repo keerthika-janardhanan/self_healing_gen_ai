@@ -1,6 +1,5 @@
 import { test } from '@playwright/test';
 import { DashboardPage } from '../pages/home_invoice';
-// import { clickAndVerifyDomChange } from './clickAndDetectDomChange';
 
 test('navigate to home page and perform login', async ({ page }) => {
   test.setTimeout(300000);
@@ -13,7 +12,7 @@ test('navigate to home page and perform login', async ({ page }) => {
 
     // Fill username and password
     await helper.fillText(dashboard.USER, 'arjun.gurunathan@cognizant.com');
-    await helper.fillText(dashboard.PASSWORD, 'Casio009*');
+    await helper.fillText(dashboard.PASSWORD, 'Oracle012*');
 
     // Click login button
     await helper.click(dashboard.LOGIN);
